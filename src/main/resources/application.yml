@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: https://auth-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/auth-api/**
+          filters:
+            - StripPrefix=1
+            
+        - id: user-service
+          uri: https://user-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/user-api/**
+          filters:
+            - StripPrefix=1
+
+        - id: community-service
+          uri: https://community-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/community-api/**
+          filters:
+            - StripPrefix=1
+
+        - id: classroom-service
+          uri: https://classroom-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/classroom-api/**
+          filters:
+            - StripPrefix=1
+
+        - id: assignment-service
+          uri: https://assignment-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/assignment-api/**
+          filters:
+            - StripPrefix=1
+
+        - id: review-service
+          uri: https://review-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/review-api/**
+          filters:
+            - StripPrefix=1
+            
+        - id: item-service
+          uri: https://item-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/item-api/**
+          filters:
+            - StripPrefix=1
+            
+        - id: transaction-service
+          uri: https://transaction-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/transaction-api/**
+          filters:
+            - StripPrefix=1
+            
+        - id: push-service
+          uri: https://push-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/push-api/**
+          filters:
+            - StripPrefix=1

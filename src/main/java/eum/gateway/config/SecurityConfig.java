@@ -24,7 +24,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(authorize -> authorize
                 // 홈페이지, 리소스, 그리고 모든 로그인 관련 경로는 인증 없이 접근 허용
                 .requestMatchers("/", "/login.html", "/error", "/css/**", "/js/**", "/images/**",
-                                 "/user-api/login", "/oauth2/**").permitAll()
+                                 "/user/login", "/oauth2/**").permitAll()
                 // 나머지 모든 주소는 인증 필요
                 .anyRequest().authenticated()
             )

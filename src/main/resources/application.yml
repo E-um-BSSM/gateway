@@ -11,7 +11,7 @@ spring:
     gateway:
       routes:
         - id: auth-service
-          uri: https://auth-232546968558.asia-northeast3.run.app
+          uri: https://user-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/auth/**
           filters:

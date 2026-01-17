@@ -17,8 +17,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/", "/auth/**", "/oauth2/**", "/error", "/login.html", "/favicon.ico",
-                                "/css/**", "/js/**", "/images/**")
+                        .pathMatchers("/", "/auth/**", "/oauth2/**", "/error", "/login.html", "/css/**", "/js/**",
+                                "/images/**")
                         .permitAll()
                         .anyExchange().authenticated());
 

@@ -13,17 +13,34 @@ spring:
     compatibility-verifier:
       enabled: false
     gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:5173"
+              - "http://127.0.0.1:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
       routes:
         - id: root-route
           uri: https://user-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/
-            
+
         - id: auth-service
           uri: https://user-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/auth/**
-            
+
         - id: user-service
           uri: https://user-232546968558.asia-northeast3.run.app
           predicates:
@@ -58,21 +75,21 @@ spring:
             - Path=/review/**
           filters:
             - StripPrefix=1
-            
+
         - id: item-service
           uri: https://item-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/item/**
           filters:
             - StripPrefix=1
-            
+
         - id: transaction-service
           uri: https://transaction-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/transaction/**
           filters:
             - StripPrefix=1
-            
+
         - id: push-service
           uri: https://push-232546968558.asia-northeast3.run.app
           predicates:

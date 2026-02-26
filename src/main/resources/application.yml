@@ -6,6 +6,10 @@ jwt:
   accessExpiration: 3600000
   refreshExpiration: 604800000
 
+app:
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173,${FRONTEND_ORIGIN:}
+
 spring:
   application:
     name: gateway-service
@@ -14,23 +18,25 @@ spring:
       enabled: false
     gateway:
       default-filters:
-        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_FIRST
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin Access-Control-Allow-Headers Access-Control-Allow-Methods, RETAIN_FIRST
       globalcors:
         add-to-simple-url-handler-mapping: true
         corsConfigurations:
           '[/**]':
             allowedOriginPatterns:
-              - "http://localhost:5173"
-              - "http://127.0.0.1:5173"
+              - http://localhost:5173
+              - http://127.0.0.1:5173
+              - ${FRONTEND_ORIGIN:}
             allowedMethods:
               - GET
               - POST
-              - PUT
               - PATCH
+              - PUT
               - DELETE
               - OPTIONS
             allowedHeaders:
-              - "*"
+              - Content-Type
+              - Authorization
             allowCredentials: true
       routes:
         - id: root-route
@@ -63,6 +69,11 @@ spring:
             - Path=/classroom/**
           filters:
             - StripPrefix=1
+
+        - id: classes-service
+          uri: https://classroom-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/classes,/classes/**
 
         - id: assignment-service
           uri: https://assignment-232546968558.asia-northeast3.run.app

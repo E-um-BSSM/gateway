@@ -34,9 +34,7 @@ spring:
               - PUT
               - DELETE
               - OPTIONS
-            allowedHeaders:
-              - Content-Type
-              - Authorization
+            allowedHeaders: ["*"]
             allowCredentials: true
       routes:
         - id: root-route

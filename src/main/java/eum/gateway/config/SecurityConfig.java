@@ -59,17 +59,16 @@ public class SecurityConfig {
                                 exchange,
                                 HttpStatus.UNAUTHORIZED,
                                 "UNAUTHORIZED",
-                                "Unauthorized"
-                        ))
+                                "Unauthorized"))
                         .accessDeniedHandler((exchange, ex) -> writeJsonError(
                                 exchange,
                                 HttpStatus.FORBIDDEN,
                                 "FORBIDDEN",
-                                "Forbidden"
-                        )))
+                                "Forbidden")))
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .pathMatchers("/", "/auth/**", "/oauth2/**", "/error", "/login.html", "/css/**", "/js/**",
+                        .pathMatchers("/", "/auth/**", "/oauth2/**", "/login/**", "/error", "/login.html", "/css/**",
+                                "/js/**",
                                 "/images/**")
                         .permitAll()
                         .anyExchange().authenticated())
@@ -95,8 +94,7 @@ public class SecurityConfig {
             ServerWebExchange exchange,
             HttpStatus status,
             String code,
-            String message
-    ) {
+            String message) {
         ServerHttpRequest request = exchange.getRequest();
         ServerHttpResponse response = exchange.getResponse();
 

@@ -46,6 +46,16 @@ spring:
           uri: https://user-232546968558.asia-northeast3.run.app
           predicates:
             - Path=/auth/**
+            
+        - id: oauth2-service
+          uri: https://user-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/oauth2/**
+            
+        - id: login-service
+          uri: https://user-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/login/**
 
         - id: user-service
           uri: https://user-232546968558.asia-northeast3.run.app

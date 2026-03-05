@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
 
         // Skip validation for public paths
         final List<String> publicPaths = List.of(
-                "/auth", "/login.html", "/favicon.ico", "/error", "/css", "/js", "/images", "/user/login", "/oauth2"
+                "/auth", "/login.html", "/favicon.ico", "/error", "/css", "/js", "/images", "/login", "/user", "/oauth2"
         );
         if (request.getURI().getPath().equals("/")
                 || publicPaths.stream().anyMatch(p -> request.getURI().getPath().startsWith(p))) {

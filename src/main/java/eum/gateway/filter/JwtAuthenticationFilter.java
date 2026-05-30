@@ -5,7 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
@@ -53,10 +56,10 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
 
         String token = authorizationHeader.substring(7);
 
-        // Validate the token
+        // Validate the token — reject with 401 if invalid
         if (!jwtUtil.validateToken(token) || !jwtUtil.isAccessToken(token)) {
             log.warn("Invalid JWT access token for path={}", request.getURI().getPath());
-            return chain.filter(exchange);
+            return unauthorized(exchange);
         }
 
         String userId = jwtUtil.getUserIdFromToken(token);
@@ -65,6 +68,14 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
         authentication.setDetails(request.getURI().getPath());
         return chain.filter(exchange)
                 .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
+    }
+
+    private Mono<Void> unauthorized(ServerWebExchange exchange) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        byte[] body = "{\"message\":\"Invalid or expired access token\"}".getBytes();
+        return response.writeWith(Mono.just(response.bufferFactory().wrap(body)));
     }
 
     @Override

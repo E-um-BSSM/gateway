@@ -2,22 +2,27 @@ package eum.gateway.filter;
 
 import eum.gateway.util.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cloud.gateway.filter.GatewayFilterChain;
-import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 @Component
 @Slf4j
-public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
+public class JwtAuthenticationFilter implements WebFilter, Ordered {
 
     private final JwtUtil jwtUtil;
 
@@ -26,49 +31,55 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
 
+        if (HttpMethod.OPTIONS.equals(request.getMethod())) {
+            return chain.filter(exchange);
+        }
+
         // Skip validation for public paths
-        final List<String> publicPaths = List.of("/auth", "/login.html", "/error", "/css", "/js", "/images",
-                "/user/login", "/oauth2");
+        final List<String> publicPaths = List.of(
+                "/auth", "/login.html", "/favicon.ico", "/error", "/css", "/js", "/images", "/login", "/oauth2"
+        );
         if (request.getURI().getPath().equals("/")
                 || publicPaths.stream().anyMatch(p -> request.getURI().getPath().startsWith(p))) {
             return chain.filter(exchange);
         }
 
-        // Check for Authorization header
-        if (!request.getHeaders().containsKey(HttpHeaders.AUTHORIZATION)) {
-            return onError(exchange, "Authorization header is missing", HttpStatus.UNAUTHORIZED);
-        }
-
-        String authorizationHeader = request.getHeaders().get(HttpHeaders.AUTHORIZATION).get(0);
+        String authorizationHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
 
         // Check if header is valid "Bearer " token
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            return onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
+            return chain.filter(exchange);
         }
 
         String token = authorizationHeader.substring(7);
 
-        // Validate the token
-        if (!jwtUtil.validateToken(token)) {
-            return onError(exchange, "Token is not valid", HttpStatus.UNAUTHORIZED);
+        // Validate the token — reject with 401 if invalid
+        if (!jwtUtil.validateToken(token) || !jwtUtil.isAccessToken(token)) {
+            log.warn("Invalid JWT access token for path={}", request.getURI().getPath());
+            return unauthorized(exchange);
         }
 
-        // If token is valid, proceed with the filter chain
-        return chain.filter(exchange);
+        String userId = jwtUtil.getUserIdFromToken(token);
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(userId, token, AuthorityUtils.NO_AUTHORITIES);
+        authentication.setDetails(request.getURI().getPath());
+        return chain.filter(exchange)
+                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
     }
 
-    private Mono<Void> onError(ServerWebExchange exchange, String err, HttpStatus httpStatus) {
+    private Mono<Void> unauthorized(ServerWebExchange exchange) {
         ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(httpStatus);
-        log.error(err);
-        return response.setComplete();
+        response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        byte[] body = "{\"message\":\"Invalid or expired access token\"}".getBytes();
+        return response.writeWith(Mono.just(response.bufferFactory().wrap(body)));
     }
 
     @Override
     public int getOrder() {
-        return -1; // Run before other filters
+        return -100;
     }
 }

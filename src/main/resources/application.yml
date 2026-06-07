@@ -71,6 +71,26 @@ spring:
           filters:
             - StripPrefix=1
 
+        - id: recruitments-direct
+          uri: https://community-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/recruitments,/recruitments/**
+
+        - id: articles-direct
+          uri: https://community-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/articles,/articles/**
+
+        - id: questions-direct
+          uri: https://community-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/questions,/questions/**
+
+        - id: inquiries-direct
+          uri: https://community-232546968558.asia-northeast3.run.app
+          predicates:
+            - Path=/inquiries,/inquiries/**
+
         - id: classroom-service
           uri: https://classroom-232546968558.asia-northeast3.run.app
           predicates:
